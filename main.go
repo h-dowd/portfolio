@@ -11,7 +11,7 @@
 // still keeping /metrics and /healthz off the public internet (the Ingress
 // only forwards :8080).
 //
-// At runtime it reads live data from VictoriaMetrics and Gitea over the
+// At runtime it reads live data from VictoriaMetrics over the
 // cluster-internal network, holds no credentials, and exposes its own metrics
 // so it shows up as a monitored service in the very stack it reports on.
 package main
@@ -28,7 +28,6 @@ import (
 
 	"git.henrydowd.dev/henry/portfolio/internal/api"
 	"git.henrydowd.dev/henry/portfolio/internal/config"
-	"git.henrydowd.dev/henry/portfolio/internal/gitea"
 	"git.henrydowd.dev/henry/portfolio/internal/metrics"
 	"git.henrydowd.dev/henry/portfolio/internal/vm"
 )
@@ -43,21 +42,17 @@ var (
 	commit  = "none"
 )
 
-// commitLimit is how many recent commits the activity panel shows.
-const commitLimit = 6
-
 func main() {
 	cfg := config.Load()
-	log.Printf("portfolio %s (%s) starting: public=%s metrics=%s vm=%s gitea=%s repo=%s",
-		version, commit, cfg.Addr, cfg.MetricsAddr, cfg.VMURL, cfg.GiteaURL, cfg.GiteaRepo)
+	log.Printf("portfolio %s (%s) starting: public=%s metrics=%s vm=%s",
+		version, commit, cfg.Addr, cfg.MetricsAddr, cfg.VMURL)
 
 	m := metrics.New(version, commit)
 
 	// Data clients (cluster-internal, no auth) and the API layer that caches
 	// and curates their output into JSON for the front-end.
 	vmClient := vm.New(cfg.VMURL, cfg.RequestTimeout)
-	giteaClient := gitea.New(cfg.GiteaURL, cfg.RequestTimeout)
-	apiSrv := api.New(version, vmClient, giteaClient, cfg.GiteaRepo, commitLimit, cfg.CacheTTL, cfg.RequestTimeout, m)
+	apiSrv := api.New(version, vmClient, cfg.CacheTTL, cfg.RequestTimeout, m)
 
 	// Public mux: /api first, then the embedded site as the catch-all. Wrapped
 	// in request instrumentation so every public request is counted/timed.
@@ -88,7 +83,7 @@ func main() {
 	}
 
 	// Keep the upstream snapshots warm independently of public traffic: probe
-	// VictoriaMetrics and Gitea on the cache cadence, starting immediately. This
+	// VictoriaMetrics on the cache cadence, starting immediately. This
 	// makes portfolio_upstream_up present and current from process start — the
 	// Kubernetes probes hit /healthz on :9090, not /api, so an idle pod would
 	// otherwise never populate it — and means the first real visitor already gets

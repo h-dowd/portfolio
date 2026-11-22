@@ -5,8 +5,7 @@ Kubernetes cluster — and reports on that cluster while it does.
 
 It is a **single, dependency-free Go binary** that embeds a static
 [Astro](https://astro.build) front-end and serves a small live API. At runtime
-it reads cluster metrics from VictoriaMetrics and recent commits from Gitea over
-the cluster-internal network, and it exposes its own Prometheus metrics, so it
+it reads cluster metrics from VictoriaMetrics over the cluster-internal network, and it exposes its own Prometheus metrics, so it
 appears as a monitored service in the very stack it surfaces.
 
 - **Source repo (this):** what to build — the site and the service.
@@ -20,7 +19,7 @@ appears as a monitored service in the very stack it surfaces.
 | One Go binary, site embedded via `go:embed` | One image, one Deployment, one thing to operate — least to build and maintain |
 | Standard library only, no dependencies | Reproducible builds with no module proxy, a tiny static image, no `go.sum` to manage |
 | Two HTTP listeners (`:8080` public, `:9090` private) | A single process can serve the site + API publicly while keeping `/metrics` and `/healthz` off the internet (the Ingress only routes `:8080`) |
-| No credentials in the pod | VictoriaMetrics needs no auth; the Gitea feed reads a **public** repo anonymously. The public-facing pod holds no secrets to leak |
+| No credentials in the pod | VictoriaMetrics needs no auth, so the public-facing pod holds no secrets to leak |
 
 ## Architecture
 
@@ -33,22 +32,21 @@ appears as a monitored service in the very stack it surfaces.
         │  portfolio (one Go binary, one pod)            │
         │                                                │
         │   :8080  ── /            embedded Astro site   │  ◀ public
-        │          └─ /api/status  curated JSON  ┐       │
-        │          └─ /api/git     curated JSON  │       │
-        │          └─ /api/uptime  curated JSON  │       │
-        │                                        │       │
-        │   :9090  ── /metrics  (Prometheus)     │       │  ◀ private
-        │          └─ /healthz  (k8s probes)     │       │     (scrape + probes)
-        └───────────────────────────┬────────────┼───────┘
-                                    │            │
-          cluster-internal, no auth │            │  cluster-internal, anonymous
-                                    ▼            ▼
-                         VictoriaMetrics      Gitea (public henry/homelab)
-                         count(up==1), …      recent commits
+        │          └─ /api/status  curated JSON          │
+        │          └─ /api/uptime  curated JSON          │
+        │                                                │
+        │   :9090  ── /metrics  (Prometheus)             │  ◀ private
+        │          └─ /healthz  (k8s probes)             │     (scrape + probes)
+        └───────────────────────────┬────────────────────┘
+                                    │
+          cluster-internal, no auth │
+                                    ▼
+                         VictoriaMetrics
+                         count(up==1), …
 ```
 
-The browser only ever receives curated JSON; it never touches VictoriaMetrics or
-Gitea directly.
+The browser only ever receives curated JSON; it never touches VictoriaMetrics
+directly.
 
 Two live surfaces build on this. The home page's infrastructure diagram lights
 each node from per-service `up` state (`/api/status` returns a curated
@@ -70,8 +68,7 @@ availability from `/api/uptime`.
 │   ├── cache/              stale-while-revalidate TTL cache (one value)
 │   ├── metrics/            hand-rolled Prometheus exposition + middleware
 │   ├── vm/                 VictoriaMetrics client (fixed instant + range queries)
-│   ├── gitea/              Gitea client (anonymous public-repo reads)
-│   └── api/                /api/status, /api/git, /api/uptime handlers
+│   └── api/                /api/status, /api/uptime handlers
 ├── web/                    Astro front-end (static; built into web/dist)
 │   ├── src/                Base layout, cv/about/status/homelab (+ homelab/notes)/404 pages, sitemap + rss endpoints, global styles
 │   │   ├── components/     Home.astro + PageNav.astro (shared subpage nav)
@@ -106,8 +103,7 @@ Then:
 - site + API → <http://localhost:8080>
 - metrics + health → <http://localhost:9090/metrics>, `/healthz`
 
-With the defaults, the Gitea feed works against the real public instance, while
-VictoriaMetrics (cluster-only) is unreachable locally — so `/api/status` shows
+With the defaults, VictoriaMetrics (cluster-only) is unreachable locally — so `/api/status` shows
 the service's own uptime and degrades the cluster tiles gracefully. That is the
 intended fail-soft behaviour.
 
@@ -123,13 +119,11 @@ All via environment variables; every value has a working default.
 | `PORTFOLIO_ADDR` | `:8080` | Public listener (site + `/api`) |
 | `PORTFOLIO_METRICS_ADDR` | `:9090` | Private listener (`/metrics` + `/healthz`) |
 | `VM_URL` | `http://localhost:8428` | VictoriaMetrics base URL (cluster-internal) |
-| `GITEA_URL` | `https://git.henrydowd.dev` | Gitea base URL |
-| `GITEA_REPO` | `henry/homelab` | `owner/name` of the public repo for the activity feed |
 | `PORTFOLIO_CACHE_TTL` | `30s` | How long upstream data is reused before a background refresh |
 | `PORTFOLIO_REQUEST_TIMEOUT` | `5s` | Per-call timeout for upstream requests |
 
-In the cluster, `VM_URL` and `GITEA_URL` are set to the in-cluster Service
-addresses by the Deployment in the homelab repo.
+In the cluster, `VM_URL` is set to the in-cluster Service address by the
+Deployment in the homelab repo.
 
 ## HTTP surface
 
@@ -137,7 +131,6 @@ addresses by the Deployment in the homelab repo.
 |---|---|---|
 | 8080 | `/` | Embedded static site (public) |
 | 8080 | `/api/status` | Service uptime + cluster snapshot, incl. per-service `up` map (curated JSON) |
-| 8080 | `/api/git` | Recent commits of the public homelab repo (curated JSON) |
 | 8080 | `/api/uptime` | 30-day platform availability history for `/status` (curated JSON) |
 | 9090 | `/metrics` | Prometheus exposition — **not** Ingress-routed |
 | 9090 | `/healthz` | Liveness/readiness — **not** Ingress-routed |
@@ -150,7 +143,7 @@ Exposed at `:9090/metrics` (hand-written exposition; see `internal/metrics`):
 - `portfolio_http_requests_total{route,method,code}`
 - `portfolio_http_request_duration_seconds` (histogram, by `route`)
 - `portfolio_http_requests_in_flight`
-- `portfolio_upstream_up{upstream}` — `vm` / `gitea` reachability
+- `portfolio_upstream_up{upstream}` — `vm` reachability
 - `go_goroutines`
 
 Routes are folded into a small fixed set of labels to keep cardinality bounded.
@@ -171,7 +164,7 @@ builds with `inlineStylesheets: 'never'` and the live scripts are served from
 bare. See `security.go`.
 
 The pure logic is unit-tested with `go test ./...`: the VictoriaMetrics scalar
-parser, the Gitea commit curation, the metrics exposition format, the cache's
+parser, the metrics exposition format, the cache's
 stale-while-revalidate behaviour, and the security headers. CI runs the tests as
 a gate before the image is built.
 

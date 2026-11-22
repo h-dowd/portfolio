@@ -18,7 +18,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Unit tests for the pure logic (VM scalar parser, Gitea commit curation,
+  # Unit tests for the pure logic (VM scalar parser,
   # metrics exposition, cache stale-while-revalidate). No Docker needed, so it
   # gates the image build cheaply. Guarded like build so the in-cluster Gitea
   # mirror skips it; tests still run here on GitHub before anything ships.

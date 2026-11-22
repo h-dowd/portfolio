@@ -8,7 +8,7 @@
  *   left:  a section index (sticky nav), and
  *   right: a persistent LIVE telemetry aside (the "this page monitors itself"
  *          thesis, given a permanent home: req/s + sparkline, targets, alerts,
- *          build, and the latest homelab commit).
+ *          and build).
  * On narrow screens it collapses to one column (live panel as a band, index
  * hidden). See ~/Projects/portfolio-design-research.md, Part 5.
  *
@@ -95,7 +95,6 @@ import { social } from '../data/site';
           </p>
           <p class="entry__links">
             <a href="/homelab/">The build in detail →</a>
-            <a href="https://github.com/hpdowd/homelab" target="_blank" rel="noopener">Source ↗</a>
           </p>
         </article>
 
@@ -184,10 +183,6 @@ import { social } from '../data/site';
           <div class="metric"><dt>alerts firing</dt><dd data-alerts>—</dd></div>
           <div class="metric"><dt>running build</dt><dd data-build>—</dd></div>
         </dl>
-      </div>
-      <div class="latest">
-        <p class="readout__head">latest change</p>
-        <p class="latest__body" data-latest>—</p>
       </div>
       </div>
     </aside>
@@ -458,8 +453,6 @@ import { social } from '../data/site';
   .spark { width: 64px; height: 20px; flex: none; }
   .spark__line { stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 
-  .latest { margin-top: 1.5rem; border-top: 1px solid var(--rule); padding-top: 0.9rem; }
-  .latest__body { font-family: var(--mono); font-size: 0.82rem; line-height: 1.55; color: var(--ink); margin: 0; }
 
   @media (min-width: 66rem) {
     /* In the narrow aside column, stack the metrics as hairline-ruled rows. */

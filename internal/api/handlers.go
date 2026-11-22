@@ -1,5 +1,5 @@
 // Package api implements the JSON endpoints the front-end consumes:
-// /api/status and /api/git.
+// /api/status and /api/uptime.
 //
 // Both read from short-lived caches (so page traffic doesn't translate directly
 // into upstream load) and both degrade gracefully when an upstream is
@@ -14,15 +14,13 @@ import (
 	"time"
 
 	"git.henrydowd.dev/henry/portfolio/internal/cache"
-	"git.henrydowd.dev/henry/portfolio/internal/gitea"
 	"git.henrydowd.dev/henry/portfolio/internal/vm"
 )
 
 // The upstreams whose reachability this package reports via
 // portfolio_upstream_up. Named once so registration and reporting can't drift.
 const (
-	upstreamVM    = "vm"
-	upstreamGitea = "gitea"
+	upstreamVM = "vm"
 )
 
 // upstreamReporter is the part of *metrics.Metrics this package actually needs.
@@ -38,7 +36,6 @@ type API struct {
 	version string
 
 	status *cache.TTL[vm.Snapshot]
-	git    *cache.TTL[[]gitea.Commit]
 	uptime *cache.TTL[vm.Uptime]
 }
 
@@ -49,9 +46,6 @@ type API struct {
 func New(
 	version string,
 	vmClient *vm.Client,
-	giteaClient *gitea.Client,
-	repo string,
-	commitLimit int,
 	ttl, reqTimeout time.Duration,
 	m upstreamReporter,
 ) *API {
@@ -61,13 +55,6 @@ func New(
 		s, err := vmClient.Fetch(ctx)
 		m.SetUpstreamUp(upstreamVM, err == nil)
 		return s, err
-	}
-	gitLoader := func() ([]gitea.Commit, error) {
-		ctx, cancel := context.WithTimeout(context.Background(), reqTimeout)
-		defer cancel()
-		cs, err := giteaClient.RecentCommits(ctx, repo, commitLimit)
-		m.SetUpstreamUp(upstreamGitea, err == nil)
-		return cs, err
 	}
 
 	// The 30-day availability history for the status page. Its own VM reachability
@@ -80,16 +67,15 @@ func New(
 		return vmClient.FetchUptime(ctx)
 	}
 
-	// Seed both series at 0 so /metrics reports them from the first scrape,
-	// before any loader has run (see RegisterUpstreams). The loaders flip them to
-	// the observed value on each refresh.
-	m.RegisterUpstreams(upstreamVM, upstreamGitea)
+	// Seed the series at 0 so /metrics reports it from the first scrape, before
+	// any loader has run (see RegisterUpstreams). The loader flips it to the
+	// observed value on each refresh.
+	m.RegisterUpstreams(upstreamVM)
 
 	return &API{
 		started: time.Now(),
 		version: version,
 		status:  cache.New(ttl, statusLoader),
-		git:     cache.New(ttl, gitLoader),
 		uptime:  cache.New(ttl, uptimeLoader),
 	}
 }
@@ -97,7 +83,6 @@ func New(
 // Routes registers the API handlers on mux.
 func (a *API) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("/api/status", a.handleStatus)
-	mux.HandleFunc("/api/git", a.handleGit)
 	mux.HandleFunc("/api/uptime", a.handleUptime)
 }
 
@@ -109,7 +94,6 @@ func (a *API) Routes(mux *http.ServeMux) {
 // first visitor already has fresh data to read.
 func (a *API) Warm() {
 	a.status.Get()
-	a.git.Get()
 	a.uptime.Get()
 }
 
@@ -130,22 +114,6 @@ func (a *API) handleStatus(w http.ResponseWriter, _ *http.Request) {
 	resp.Service.Version = a.version
 	if snap, ok := a.status.Get(); ok {
 		resp.Cluster = &snap
-		resp.Live = true
-	}
-	writeJSON(w, resp)
-}
-
-type gitResponse struct {
-	Commits []gitea.Commit `json:"commits"`
-	Live    bool           `json:"live"`
-}
-
-// handleGit returns the recent commit feed (empty but valid until the first
-// successful fetch).
-func (a *API) handleGit(w http.ResponseWriter, _ *http.Request) {
-	resp := gitResponse{Commits: []gitea.Commit{}}
-	if commits, ok := a.git.Get(); ok {
-		resp.Commits = commits
 		resp.Live = true
 	}
 	writeJSON(w, resp)

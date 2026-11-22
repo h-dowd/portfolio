@@ -198,7 +198,7 @@ Swiss / editorial answer:
 `index rail | reading column (≤40rem) | live aside`. The reading measure is
 unchanged (~66ch); the recovered width holds the section index (left) and a
 persistent **live telemetry panel** (right) — req/s + a rolling sparkline,
-targets, alerts, build, and the latest commit — which also gives the
+targets, alerts and build — which also gives the
 "this page monitors itself" thesis a permanent home. Collapses to one column
 (live panel as a band, index hidden) below 66rem.
 

@@ -57,7 +57,6 @@ const stack: [string, string][] = [
         page reports on.
       </p>
       <p class="lab__links">
-        <a href="https://github.com/hpdowd/homelab" target="_blank" rel="noopener">Config repo ↗</a>
         <a href="https://github.com/hpdowd/portfolio" target="_blank" rel="noopener">This site's source ↗</a>
         <a href="/status/">Live status →</a>
         <a href="/#infra">Live topology →</a>
@@ -97,7 +96,7 @@ const stack: [string, string][] = [
         else on the box sitting underneath in a
         <a href="/homelab/notes/zfs-mirror/">ZFS mirror</a> rather than in replica
         copies inside a single-machine cluster. The credentials they need are
-        committed to the same public repository but sealed so only the cluster can
+        committed to the same repository but sealed so only the cluster can
         read them, and the whole lot is scraped by the VictoriaMetrics, Grafana and
         Alertmanager stack that also monitors this page. The only path that leaves
         the host is the backup, restic pushing an encrypted copy off-site to Backblaze

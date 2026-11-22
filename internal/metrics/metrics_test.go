@@ -12,7 +12,6 @@ import (
 func TestClassify(t *testing.T) {
 	tests := map[string]string{
 		"/api/status":            "/api/status",
-		"/api/git":               "/api/git",
 		"/":                      "/",
 		"/index.html":            "/",
 		"/_astro/app.9f3c.js":    "/_astro/*",

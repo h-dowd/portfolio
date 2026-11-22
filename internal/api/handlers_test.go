@@ -4,7 +4,6 @@ import (
 	"testing"
 	"time"
 
-	"git.henrydowd.dev/henry/portfolio/internal/gitea"
 	"git.henrydowd.dev/henry/portfolio/internal/vm"
 )
 
@@ -26,15 +25,14 @@ func (f *fakeReporter) RegisterUpstreams(names ...string) {
 func TestNewRegistersUpstreams(t *testing.T) {
 	var r fakeReporter
 	vmClient := vm.New("http://vm.invalid", time.Second)
-	giteaClient := gitea.New("http://gitea.invalid", time.Second)
 
-	_ = New("v", vmClient, giteaClient, "owner/repo", 6, time.Minute, time.Second, &r)
+	_ = New("v", vmClient, time.Minute, time.Second, &r)
 
 	got := map[string]bool{}
 	for _, n := range r.registered {
 		got[n] = true
 	}
-	for _, want := range []string{upstreamVM, upstreamGitea} {
+	for _, want := range []string{upstreamVM} {
 		if !got[want] {
 			t.Errorf("New did not register upstream %q (registered: %v)", want, r.registered)
 		}

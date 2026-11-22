@@ -1,10 +1,10 @@
 // home.js — live wiring for the Swiss/editorial home view.
 //
 // Same-origin external module (not an inline script) so the CSP stays
-// script-src 'self'. Reads /api/status + /api/git and writes the live homelab
+// script-src 'self'. Reads /api/status and writes the live homelab
 // figures into the masthead badge and the right-hand telemetry aside, as plain
 // text/typography — never a separate dashboard. Also renders a small req/s
-// sparkline from the rolling poll history and a "latest change" line.
+// sparkline from the rolling poll history.
 //
 // Shared fetch/DOM primitives come from ./lib.js.
 
@@ -66,15 +66,8 @@ function renderSparkline(rate) {
   line.setAttribute('points', points);
 }
 
-function relativeTime(iso) {
-  const s = (Date.now() - new Date(iso).getTime()) / 1000;
-  if (s < 3600) return `${Math.max(1, Math.floor(s / 60))}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
-}
-
 async function tick() {
-  const [status, git] = await Promise.all([getJSON('/api/status'), getJSON('/api/git')]);
+  const status = await getJSON('/api/status');
   const c = status?.cluster;
   const healthy = !!(status?.live && c && c.alerts_firing === 0 && c.targets_up === c.targets_total);
   const build = (status?.service?.version || '').slice(0, 7);
@@ -90,14 +83,6 @@ async function tick() {
   setText(q('[data-build]'), build || '—');
   if (c) renderSparkline(c.request_rate);
   paintServices(c?.services);
-
-  // Latest homelab commit.
-  if (git?.commits?.length) {
-    const k = git.commits[0];
-    setText(q('[data-latest]'), `${k.sha} · ${k.summary} · ${relativeTime(k.when)}`);
-  } else {
-    setText(q('[data-latest]'), git ? 'no recent commits' : 'feed unavailable');
-  }
 }
 
 void tick();

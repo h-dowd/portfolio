@@ -75,7 +75,7 @@ func (m *Metrics) RegisterUpstreams(names ...string) {
 	}
 }
 
-// SetUpstreamUp records whether an upstream (e.g. "vm", "gitea") was reachable
+// SetUpstreamUp records whether an upstream (e.g. "vm") was reachable
 // on its most recent use. Called by the data loaders.
 func (m *Metrics) SetUpstreamUp(name string, up bool) {
 	v := 0.0
@@ -199,8 +199,6 @@ func classify(path string) string {
 	switch {
 	case path == "/api/status":
 		return "/api/status"
-	case path == "/api/git":
-		return "/api/git"
 	case path == "/" || path == "/index.html":
 		return "/"
 	case strings.HasPrefix(path, "/_astro/"):

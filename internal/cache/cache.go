@@ -1,7 +1,7 @@
 // Package cache provides a tiny stale-while-revalidate cache for a single value.
 //
 // It exists so page traffic never maps one-to-one onto upstream
-// (VictoriaMetrics / Gitea) requests: the value is refreshed at most once per
+// (VictoriaMetrics) requests: the value is refreshed at most once per
 // TTL, in the background, and callers are never blocked on an upstream call. On
 // a refresh failure the last good value keeps being served, which gives the
 // front-end graceful degradation for free.

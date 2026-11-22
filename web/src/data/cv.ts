@@ -88,7 +88,7 @@ export const sections: CvSection[] = [
           "Public ingress via Cloudflare Tunnel (no inbound ports open), split-horizon DNS via Technitium, wildcard TLS via cert-manager and Let’s Encrypt DNS-01; Cloudflare Access on sensitive hosts.",
           "Single sign-on with Authelia: Traefik ForwardAuth on the gated hosts, OIDC provider for six applications, LAN paths ungated as break-glass.",
           "Observability with VictoriaMetrics, Grafana, Alertmanager and <code>absent()</code> guards so a dead scrape self-alerts; encrypted offsite restic backups to Backblaze B2, quarterly verified restores.",
-          "Diagnosed intermittent e1000e (Intel I219-LM) NIC transmit hangs across ethtool offload settings, modprobe driver parameters, and GRUB <code>pcie_aspm=off</code>; architecture decisions recorded as ADRs, incidents as post-mortems. <a href=\"https://github.com/hpdowd/homelab\" target=\"_blank\" rel=\"noopener\">github.com/hpdowd/homelab</a>"
+          "Diagnosed intermittent e1000e (Intel I219-LM) NIC transmit hangs across ethtool offload settings, modprobe driver parameters, and GRUB <code>pcie_aspm=off</code>; architecture decisions recorded as ADRs, incidents as post-mortems. <a href=\"https://henrydowd.dev/homelab/\" target=\"_blank\" rel=\"noopener\">henrydowd.dev/homelab</a>"
         ]
       },
       {
