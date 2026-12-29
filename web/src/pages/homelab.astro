@@ -21,12 +21,12 @@ const stack: [string, string][] = [
   ['Host', 'Proxmox VE on an i5-14500T · 24 GB RAM · ZFS RAID-1 (2×2 TB)'],
   ['Cluster', 'Two-node k3s (control + worker VMs) on the single host'],
   ['Edge', 'Cloudflare Tunnel (no forwarded ports) · Traefik ingress · MetalLB · cert-manager'],
-  ['Identity', 'Authelia — ForwardAuth at the ingress, and the OIDC provider six of the apps log in against · Cloudflare Access on the sensitive hosts'],
+  ['Identity', 'Authelia — ForwardAuth at the ingress, and the OIDC provider five of the apps log in against · Cloudflare Access on the sensitive hosts'],
   ['GitOps', 'ArgoCD (app-of-apps) reconciling a git repo · Sealed Secrets · Gitea'],
   ['Storage', 'ZFS RAID-1 mirror (redundancy at the block layer) · Longhorn volumes'],
   ['Observability', 'VictoriaMetrics · Grafana · Alertmanager (alerts out over an SMTP relay)'],
   ['Backup', 'restic → Backblaze B2, nightly, off-site (encrypted)'],
-  ['Apps', 'Nextcloud · Immich · Collabora · Paperless · Kiwix · Gitea · a household dashboard · this site'],
+  ['Apps', 'Nextcloud · Immich ·  Collabora · Kiwix · Gitea · a household dashboard · this site'],
 ];
 ---
 
@@ -57,7 +57,7 @@ const stack: [string, string][] = [
         page reports on.
       </p>
       <p class="lab__links">
-        <a href="https://github.com/hpdowd/portfolio" target="_blank" rel="noopener">This site's source ↗</a>
+        <a href="https://github.com/h-dowd/portfolio" target="_blank" rel="noopener">This site's source ↗</a>
         <a href="/status/">Live status →</a>
         <a href="/#infra">Live topology →</a>
       </p>
@@ -89,7 +89,7 @@ const stack: [string, string][] = [
         <a href="/homelab/notes/split-horizon-dns/">split-horizon DNS</a>, so LAN
         traffic never leaves the building. In front of the services that need it sits
         Authelia, which Traefik calls before it forwards a request, and which doubles
-        as the OIDC provider six of the apps log in against. The LAN names stay
+        as the OIDC provider five of the apps log in against. The LAN names stay
         ungated on purpose, so a broken login never locks me out of the thing that
         would fix it. Behind the ingress the services keep their
         state on Longhorn volumes, with the redundancy for those and for everything

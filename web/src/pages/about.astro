@@ -11,7 +11,7 @@ import PageNav from '../components/PageNav.astro';
 <Base
   wide
   title="About — Henry Dowd"
-  description="A bit about Henry Dowd, a Production Engineer at Crusoe working on managed Kubernetes and VM platforms, and how this self-hosted site is built."
+  description="A bit about Henry Dowd, a Production Engineer at Crusoe working on GPU server lifecycle and automated repair, and how this self-hosted site is built."
 >
   <PageNav current="about" />
   <article class="about reading">
@@ -32,9 +32,28 @@ import PageNav from '../components/PageNav.astro';
     <p>
       I like the parts other people find tedious: making deploys boring, writing down why
       a decision was made, noticing a problem in a graph before it turns into an email.
-      That is the job now. I work as a Production Engineer on the Fleet Operations team at
-      Crusoe, on the managed Kubernetes and VM platforms; the homelab is where I still own
-      the whole stack myself, from the bare metal up.
+      That is the job now. I'm a Production Engineer at Crusoe, working on the automation
+      that detects, repairs and returns failed GPU servers to service, and on the monitoring
+      around it. I also take on-call shifts, which is a good way to find out what is worth
+      automating. The homelab is where I still own the whole stack myself, from the bare
+      metal up.
+    </p>
+
+    <h2>What I do at work</h2>
+    <p>
+      I contribute Go changes to the automation that repairs failed GPU servers. One of
+      them collects the diagnostic evidence for a GPU memory fault automatically, so a
+      replacement request starts with the proof it needs.
+    </p>
+    <p>
+      I also build alerts. One finds a GPU that is slowing down from heat by comparing it
+      with the others in the same server, which a fixed temperature limit misses. My first
+      design was far larger, and I cut it to two rules.
+    </p>
+    <p>
+      The rest is diagnosis, across GPUs, network cards, storage, power, cooling, firmware
+      and Linux, and AI tooling to help with it. Those tools draft and recommend. A person
+      runs any command that changes a system.
     </p>
 
     <h2>How this site works</h2>
@@ -43,7 +62,7 @@ import PageNav from '../components/PageNav.astro';
       pipeline as everything else, and scraped by the same monitoring stack it reports on.
       It reads live metrics over the internal network and exposes its
       own, so the platform ends up monitoring the page that describes it. The source is on
-      <a href="https://github.com/hpdowd/portfolio" target="_blank" rel="noopener">GitHub</a>.
+      <a href="https://github.com/h-dowd/portfolio" target="_blank" rel="noopener">GitHub</a>.
     </p>
   </article>
 </Base>

@@ -65,8 +65,8 @@ import { social } from '../data/site';
       <section id="intro" class="block">
         <h2 class="block__h">About</h2>
         <p class="lede">
-          I'm a Production Engineer at Crusoe, working on the managed Kubernetes
-          and VM platforms. I also build software and then run it myself, on
+          I'm a Production Engineer at Crusoe. I work on the automation that detects,
+          repairs and returns failed GPU servers to service. I also build software and then run it myself, on
           hardware I own. Most of that lands on a small Kubernetes cluster at
           home, the same cluster that serves this page and feeds the panel on the
           right. I'm drawn to the unglamorous parts: deploys that don't wake you
@@ -100,7 +100,33 @@ import { social } from '../data/site';
 
         <article class="entry">
           <div class="entry__head">
-            <h3><a href="https://github.com/hpdowd/paraphrase_detector" target="_blank" rel="noopener">Paraphrase detector</a></h3>
+            <h3><a href="https://github.com/h-dowd/portfolio" target="_blank" rel="noopener">This site</a></h3>
+            <p class="entry__meta">Go · Astro · standard library only</p>
+          </div>
+          <p>
+            One Go program using only the standard library, with an Astro front end
+            built into it. It shows live cluster status and is monitored by the
+            system it reports on. The public service holds no credentials.
+          </p>
+        </article>
+
+        <article class="entry">
+          <div class="entry__head">
+            <h3><a href="https://github.com/h-dowd/file-parser" target="_blank" rel="noopener">Incident report parser</a></h3>
+            <p class="entry__meta">Python · FastAPI · PDFium</p>
+          </div>
+          <p>
+            Turns template-based PDF reports into a spreadsheet, from the command
+            line or a small web page. A PDF of over 200 pages crashed it by using
+            too much memory, so I changed it to read one page at a time, then moved
+            to a PDF engine that was about 3.6 to 4 times faster at similar memory
+            use.
+          </p>
+        </article>
+
+        <article class="entry">
+          <div class="entry__head">
+            <h3><a href="https://github.com/h-dowd/paraphrase_detector" target="_blank" rel="noopener">Paraphrase detector</a></h3>
             <p class="entry__meta">Python · scikit-learn · Sentence-BERT · final-year project</p>
           </div>
           <p>
@@ -109,9 +135,9 @@ import { social } from '../data/site';
             features you can actually inspect into a logistic regression: BERT
             similarity, tree-edit distance over the parse, word overlap, and a
             length ratio. The aim was to compare structural methods against
-            semantic ones on the MSR Paraphrase Corpus. Fusing them reached 0.79
-            ROC AUC against 0.78 for BERT alone, a margin too small to draw a
-            conclusion from, so the useful output is the error analysis: confusion
+            semantic ones on the MSR Paraphrase Corpus. Fusing them reached 0.790
+            ROC AUC against 0.775 for BERT alone, but BERT alone had the better F1
+            score, 0.811 against 0.753. So the useful output is the error analysis: confusion
             matrices, score distributions, and parse-tree examples of where each
             method fails.
           </p>
@@ -119,12 +145,12 @@ import { social } from '../data/site';
 
         <article class="entry">
           <div class="entry__head">
-            <h3><a href="https://github.com/hpdowd/nextkeep" target="_blank" rel="noopener">NextKeep</a></h3>
+            <h3><a href="https://github.com/h-dowd/nextkeep" target="_blank" rel="noopener">NextKeep</a></h3>
             <p class="entry__meta">Android · AI-built · Nextcloud Notes</p>
           </div>
           <p>
-            A notes app for Android, built end to end with an AI coding agent while
-            I shaped the design and reviewed its output: the feel of Google Keep,
+            A notes app for Android. AI wrote all the code; I set the direction and
+            reviewed the result. The idea was the feel of Google Keep,
             without Google keeping the notes. It syncs with my self-hosted Nextcloud
             and keeps everything on the device first, so it still works offline, with
             QR-code login, a markdown editor and dynamic theming. Android isn't my
@@ -135,14 +161,14 @@ import { social } from '../data/site';
 
         <article class="entry">
           <div class="entry__head">
-            <h3><a href="https://github.com/hpdowd/PDF-Sorter" target="_blank" rel="noopener">PDF-Sorter</a></h3>
+            <h3><a href="https://github.com/h-dowd/PDF-Sorter" target="_blank" rel="noopener">PDF-Sorter</a></h3>
             <p class="entry__meta">Python · Tesseract OCR</p>
           </div>
           <p>
             A desktop tool that files PDFs by what's inside them rather than what
             they're named. It reads the text, falls back to OCR on scans, and sorts
-            against rules you set. I wrote it for the moment you're staring down a
-            few hundred invoices with no patience left; it ships as one Windows
+            against rules you set. I built it during a summer job at Roscommon County Council, where sorting
+            documents by hand had become a bottleneck. It ships as one Windows
             installer with Tesseract bundled in.
           </p>
         </article>
@@ -152,11 +178,13 @@ import { social } from '../data/site';
         <h2 class="block__h">Skills</h2>
         <dl class="skills">
           <div><dt>Linux &amp; bare metal</dt><dd>Arch Linux · Proxmox · ZFS · systemd</dd></div>
+          <div><dt>GPU servers</dt><dd>DCGM · Xid errors · NVLink · BMC · Redfish</dd></div>
           <div><dt>Networking</dt><dd>TCP/IP · WireGuard · split-horizon DNS · reverse proxies</dd></div>
           <div><dt>Identity &amp; access</dt><dd>Authelia · OIDC · ForwardAuth · Cloudflare Access</dd></div>
-          <div><dt>Containers &amp; GitOps</dt><dd>Kubernetes · ArgoCD · Helm · Sealed Secrets</dd></div>
-          <div><dt>Observability</dt><dd>VictoriaMetrics · Grafana · Alertmanager · restic</dd></div>
-          <div><dt>Languages</dt><dd>C · Python · Java · Bash · SQL</dd></div>
+          <div><dt>Containers &amp; GitOps</dt><dd>Kubernetes · ArgoCD · Helm · Ansible</dd></div>
+          <div><dt>Observability</dt><dd>VictoriaMetrics · PromQL · Grafana · Alertmanager</dd></div>
+          <div><dt>AI for operations</dt><dd>agent tooling · diagnosis skills · model evaluation</dd></div>
+          <div><dt>Languages</dt><dd>Python · Go · Bash · SQL · Java · C</dd></div>
         </dl>
       </section>
 
@@ -193,7 +221,7 @@ import { social } from '../data/site';
     <p class="infra__intro">
       All of this runs on a single Dell OptiPlex under my desk; Proxmox on the bare
       metal, a two-node k3s cluster sitting on top. Traffic gets in two ways, from the
-      public internet through a Cloudflare tunnel with nothing forwarded and no port
+      public internet through a Cloudflare tunnel with no web port
       open to the world, and from the house LAN through my own DNS. What follows is
       the whole path it takes, from the request arriving down to the disk it lands on.
     </p>
@@ -204,7 +232,7 @@ import { social } from '../data/site';
           <div class="vn-src">
             <span class="chip">Internet <i>henrydowd.dev</i></span>
             <span class="vn-down" aria-hidden="true">↓</span>
-            <span class="vn-edge">Cloudflare tunnel · no open ports</span>
+            <span class="vn-edge">Cloudflare tunnel · no open web ports</span>
           </div>
           <div class="vn-src">
             <span class="chip">LAN <i>*.lan</i></span>
@@ -236,7 +264,7 @@ import { social } from '../data/site';
                 <span class="chip" data-target="nextcloud"><span class="chip__dot" hidden aria-hidden="true"></span>Nextcloud</span>
                 <span class="chip" data-target="immich"><span class="chip__dot" hidden aria-hidden="true"></span>Immich</span>
                 <span class="chip" data-target="collabora"><span class="chip__dot" hidden aria-hidden="true"></span>Collabora</span>
-                <span class="chip" data-target="paperless"><span class="chip__dot" hidden aria-hidden="true"></span>Paperless</span>
+                
                 <span class="chip" data-target="kiwix"><span class="chip__dot" hidden aria-hidden="true"></span>Kiwix</span>
                 <span class="chip" data-target="file-parser"><span class="chip__dot" hidden aria-hidden="true"></span>File-Parser</span>
                 <span class="chip chip--here" data-target="portfolio"><span class="chip__dot" hidden aria-hidden="true"></span>Portfolio <i>this page</i></span>

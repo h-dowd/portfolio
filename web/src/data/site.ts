@@ -18,10 +18,10 @@ export const person = {
   jobTitle: 'Production Engineer',
   worksFor: 'Crusoe',
   description:
-    'Production Engineer at Crusoe, working on managed Kubernetes and VM platforms, with a self-hosted Kubernetes homelab.',
+    'Production Engineer at Crusoe, working on GPU server lifecycle, automated repair and monitoring, with a self-hosted Kubernetes homelab.',
   alumniOf: 'Maynooth University',
   addressCountry: 'IE',
-  github: 'https://github.com/hpdowd',
+  github: 'https://github.com/h-dowd',
   linkedin: 'https://www.linkedin.com/in/henrypdowd/',
   knowsAbout: [
     'Infrastructure Engineering',
@@ -32,13 +32,15 @@ export const person = {
     'GitOps',
     'Site Reliability Engineering',
     'Observability',
+    'Hardware Remediation',
+    'Go',
   ],
 } as const;
 
 /** External profiles + email, in the order the masthead lists them. */
 export const social: { key: string; href: string; value: string; external?: boolean }[] = [
   { key: 'Email', href: `mailto:${person.email}`, value: person.email },
-  { key: 'GitHub', href: person.github, value: 'github.com/hpdowd', external: true },
+  { key: 'GitHub', href: person.github, value: 'github.com/h-dowd', external: true },
   { key: 'LinkedIn', href: person.linkedin, value: 'in/henrypdowd', external: true },
 ];
 
